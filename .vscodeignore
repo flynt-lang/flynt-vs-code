@@ -1,0 +1,8 @@
+.vscode/**
+.gitignore
+CLAUDE.md
+.vscodeignore
+jsconfig.json
+samples/**
+node_modules/**
+**/*.vsix

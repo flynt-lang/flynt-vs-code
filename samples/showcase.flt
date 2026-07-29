@@ -1,0 +1,59 @@
+// A file that exercises every rule in the grammar.
+//   flyntc --run samples/showcase.flt
+
+/* Nested comments are allowed on purpose:
+   /* a piece like this one */ cannot be commented out in C. */
+
+fn fact(n: i32) -> i32 {
+    if n < 2 {
+        return 1
+    }
+    return n * fact(n - 1)
+}
+
+fn gcd(a: i32, b: i32) -> i32 {
+    var x = a
+    var y = b
+    while y != 0 {
+        let t = y
+        y = x % y
+        x = t
+    }
+    return x
+}
+
+fn describe(n: i32) -> i32 {
+    if n == 0 {
+        print("zero")
+    } else {
+        print("nonzero")
+    }
+    return n
+}
+
+fn main() -> i32 {
+    print("hello from Flynt")
+
+    let million = 1_000_000
+    print(million)
+
+    var count = 0
+    while count < 5 {
+        count += 1
+    }
+    print("counted up to")
+    print(count)
+
+    print("five factorial")
+    print(fact(5))
+
+    print("gcd of 84 and 36")
+    print(gcd(84, 36))
+
+    describe(0)
+    describe(count)
+
+    print("escapes:\ta tab and a \"quote\"")
+
+    return 0
+}

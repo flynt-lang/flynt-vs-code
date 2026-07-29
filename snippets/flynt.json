@@ -1,0 +1,84 @@
+{
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:n: i32}) -> ${3:i32} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Function declaration"
+  },
+  "Main function": {
+    "prefix": "main",
+    "body": [
+      "fn main() -> i32 {",
+      "\t$0",
+      "\treturn 0",
+      "}"
+    ],
+    "description": "Program entry point"
+  },
+  "If": {
+    "prefix": "if",
+    "body": ["if ${1:condition} {", "\t$0", "}"],
+    "description": "if statement"
+  },
+  "If / else": {
+    "prefix": "ifelse",
+    "body": ["if ${1:condition} {", "\t$2", "} else {", "\t$0", "}"],
+    "description": "if / else statement"
+  },
+  "While": {
+    "prefix": "while",
+    "body": ["while ${1:condition} {", "\t$0", "}"],
+    "description": "while loop"
+  },
+  "Counting loop": {
+    "prefix": "count",
+    "body": [
+      "var ${1:i} = 0",
+      "while ${1:i} < ${2:limit} {",
+      "\t$0",
+      "\t${1:i} += 1",
+      "}"
+    ],
+    "description": "while loop with an explicit counter"
+  },
+  "Struct": {
+    "prefix": "struct",
+    "body": ["struct ${1:Name} {", "\t${2:field}: ${3:i32}", "}"],
+    "description": "struct declaration"
+  },
+  "Let binding": {
+    "prefix": "let",
+    "body": ["let ${1:name} = ${0:value}"],
+    "description": "Immutable binding"
+  },
+  "Var binding": {
+    "prefix": "var",
+    "body": ["var ${1:name} = ${0:value}"],
+    "description": "Mutable binding"
+  },
+  "Print": {
+    "prefix": "print",
+    "body": ["print(${0:value})"],
+    "description": "Print a value — the one thing the runtime provides"
+  },
+  "Import": {
+    "prefix": "import",
+    "body": ["import ${1:Math}"],
+    "description": "Import a module"
+  },
+  "Section header": {
+    "prefix": "header",
+    "body": [
+      "// ===========================================================================",
+      "//  ${1:Title} — ${2:one line on what this is}.",
+      "//",
+      "//  ${3:Why it is written this way.}",
+      "// ===========================================================================",
+      "$0"
+    ],
+    "description": "Documentation banner in the style of the Flynt standard library"
+  }
+}

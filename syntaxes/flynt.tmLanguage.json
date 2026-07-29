@@ -1,0 +1,235 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Flynt",
+  "scopeName": "source.flynt",
+  "comment": "Grammar for Flynt 1 beta 1. The keyword list is the one in lib/Lexer/Lexer.cpp and nothing else: a word highlighted here that the lexer does not know is a lie told to the reader.",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#declarations" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#calls" },
+    { "include": "#punctuation" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.flynt",
+          "begin": "//",
+          "end": "$",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.comment.flynt" }
+          }
+        },
+        {
+          "comment": "Block comment. The rule is RECURSIVE because the language allows nesting: without including itself, the closing pair of an inner comment would terminate the outer one, and highlighting would disagree with how the compiler reads the file.",
+          "name": "comment.block.flynt",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.comment.begin.flynt" }
+          },
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.comment.end.flynt" }
+          },
+          "patterns": [{ "include": "#comments" }]
+        }
+      ]
+    },
+
+    "strings": {
+      "name": "string.quoted.double.flynt",
+      "begin": "\"",
+      "end": "\"",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.flynt" }
+      },
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.flynt" }
+      },
+      "patterns": [
+        {
+          "comment": "The lexer takes any backslash pair without judging it, so no escape is marked invalid here.",
+          "name": "constant.character.escape.flynt",
+          "match": "\\\\."
+        }
+      ]
+    },
+
+    "numbers": {
+      "comment": "Integers only. The language has no floating point yet, and a grammar that highlights 1.5 as a number promises what the compiler will not accept.",
+      "patterns": [
+        {
+          "name": "constant.numeric.integer.flynt",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    },
+
+    "declarations": {
+      "comment": "A name introduced by a keyword. Placed before #keywords so that the keyword and the name it introduces are coloured in one pass.",
+      "patterns": [
+        {
+          "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.function.flynt" },
+            "2": { "name": "entity.name.function.flynt" }
+          }
+        },
+        {
+          "match": "\\b(struct)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.struct.flynt" },
+            "2": { "name": "entity.name.type.struct.flynt" }
+          }
+        },
+        {
+          "match": "\\b(let|var)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.flynt" },
+            "2": { "name": "variable.other.definition.flynt" }
+          }
+        },
+        {
+          "match": "\\b(import)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.control.import.flynt" },
+            "2": { "name": "entity.name.namespace.flynt" }
+          }
+        }
+      ]
+    },
+
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.flynt",
+          "match": "\\b(if|else|while|for|return)\\b"
+        },
+        {
+          "name": "keyword.control.import.flynt",
+          "match": "\\b(import|as)\\b"
+        },
+        {
+          "name": "storage.type.flynt",
+          "match": "\\b(fn|let|var|struct)\\b"
+        },
+        {
+          "name": "constant.language.boolean.flynt",
+          "match": "\\b(true|false)\\b"
+        },
+        {
+          "name": "constant.language.nil.flynt",
+          "match": "\\bnil\\b"
+        }
+      ]
+    },
+
+    "types": {
+      "comment": "A type appears after the arrow of a return clause or after the colon of a parameter or binding. i32 is the only type the interpreter knows today; anything else is still coloured as a type, because a struct name is one.",
+      "patterns": [
+        {
+          "match": "(->)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.operator.arrow.flynt" },
+            "2": { "name": "entity.name.type.flynt" }
+          }
+        },
+        {
+          "match": "(:)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "punctuation.separator.type.flynt" },
+            "2": { "name": "entity.name.type.flynt" }
+          }
+        },
+        {
+          "name": "support.type.primitive.flynt",
+          "match": "\\bi32\\b"
+        }
+      ]
+    },
+
+    "calls": {
+      "patterns": [
+        {
+          "comment": "print is the one thing the interpreter provides itself; everything else the runtime cannot express lives in Flynt.",
+          "name": "support.function.builtin.flynt",
+          "match": "\\bprint\\b(?=\\s*\\()"
+        },
+        {
+          "comment": "A name before a parenthesis is a call — unless it is a keyword, and `if (x)` is written often enough that the exception has to be spelled out.",
+          "name": "entity.name.function.call.flynt",
+          "match": "\\b(?!(?:fn|let|var|if|else|while|for|return|struct|true|false|nil|import|as)\\b)([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()"
+        }
+      ]
+    },
+
+    "punctuation": {
+      "patterns": [
+        { "name": "punctuation.section.braces.flynt", "match": "[{}]" },
+        { "name": "punctuation.section.brackets.flynt", "match": "[\\[\\]]" },
+        { "name": "punctuation.section.parens.flynt", "match": "[()]" },
+        { "name": "punctuation.separator.comma.flynt", "match": "," },
+        { "name": "punctuation.terminator.flynt", "match": ";" }
+      ]
+    },
+
+    "operators": {
+      "comment": "Two-character operators are listed before single-character ones for the same reason the lexer checks them first: otherwise == reads as two = and a comparison is silently taken for an assignment.",
+      "patterns": [
+        {
+          "name": "keyword.operator.range.flynt",
+          "match": "\\.\\."
+        },
+        {
+          "name": "keyword.operator.assignment.compound.flynt",
+          "match": "(\\+=|-=|\\*=|/=)"
+        },
+        {
+          "name": "keyword.operator.comparison.flynt",
+          "match": "(==|!=|<=|>=)"
+        },
+        {
+          "name": "keyword.operator.logical.flynt",
+          "match": "(&&|\\|\\||!)"
+        },
+        {
+          "name": "keyword.operator.arrow.flynt",
+          "match": "(->|=>)"
+        },
+        {
+          "name": "punctuation.separator.namespace.flynt",
+          "match": "::"
+        },
+        {
+          "name": "keyword.operator.assignment.flynt",
+          "match": "="
+        },
+        {
+          "name": "keyword.operator.arithmetic.flynt",
+          "match": "[+\\-*/%]"
+        },
+        {
+          "name": "keyword.operator.comparison.flynt",
+          "match": "[<>]"
+        },
+        {
+          "name": "keyword.operator.flynt",
+          "match": "[&|^~]"
+        },
+        {
+          "name": "punctuation.accessor.flynt",
+          "match": "\\."
+        },
+        {
+          "name": "punctuation.separator.colon.flynt",
+          "match": ":"
+        }
+      ]
+    }
+  }
+}

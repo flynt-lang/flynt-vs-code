@@ -1,0 +1,159 @@
+{
+  "name": "vscode-flynt",
+  "displayName": "Flynt",
+  "description": "Flynt language support: highlighting, snippets, symbols, and diagnostics produced by the real flyntc compiler",
+  "version": "1.0.0",
+  "publisher": "flynt-lang",
+  "license": "MIT",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages", "Snippets", "Linters"],
+  "keywords": ["flynt", "flt", "flyntc"],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "flynt",
+        "aliases": ["Flynt", "flynt"],
+        "extensions": [".flt"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "flynt",
+        "scopeName": "source.flynt",
+        "path": "./syntaxes/flynt.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "flynt",
+        "path": "./snippets/flynt.json"
+      }
+    ],
+    "commands": [
+      { "command": "flynt.run", "title": "Run File", "category": "Flynt", "icon": "$(play)" },
+      { "command": "flynt.parseFile", "title": "Show Parse Tree", "category": "Flynt" },
+      { "command": "flynt.showTokens", "title": "Show Tokens", "category": "Flynt" },
+      { "command": "flynt.version", "title": "Show Compiler Version", "category": "Flynt" },
+      { "command": "flynt.check", "title": "Check File for Errors", "category": "Flynt" }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "flynt.run",
+          "when": "resourceLangId == flynt",
+          "group": "navigation@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "flynt.run",
+          "when": "resourceLangId == flynt",
+          "group": "flynt@1"
+        },
+        {
+          "command": "flynt.parseFile",
+          "when": "resourceLangId == flynt",
+          "group": "flynt@2"
+        },
+        {
+          "command": "flynt.showTokens",
+          "when": "resourceLangId == flynt",
+          "group": "flynt@3"
+        }
+      ],
+      "commandPalette": [
+        { "command": "flynt.run", "when": "resourceLangId == flynt" },
+        { "command": "flynt.parseFile", "when": "resourceLangId == flynt" },
+        { "command": "flynt.showTokens", "when": "resourceLangId == flynt" },
+        { "command": "flynt.check", "when": "resourceLangId == flynt" },
+        { "command": "flynt.version" }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "flynt.run",
+        "key": "ctrl+f5",
+        "mac": "cmd+f5",
+        "when": "editorTextFocus && resourceLangId == flynt"
+      }
+    ],
+    "configuration": {
+      "title": "Flynt",
+      "properties": {
+        "flynt.compilerPath": {
+          "type": "string",
+          "default": "flyntc",
+          "scope": "machine-overridable",
+          "markdownDescription": "Path to `flyntc`. By default it is looked up in `PATH`. A relative path is resolved against the workspace folder."
+        },
+        "flynt.diagnostics.mode": {
+          "type": "string",
+          "enum": ["onType", "onSave", "off"],
+          "enumDescriptions": [
+            "Re-check while typing (the buffer is written to a temporary file, so unsaved text is checked).",
+            "Re-check only when the file is saved.",
+            "Never check automatically; use the Flynt: Check File command."
+          ],
+          "default": "onSave",
+          "description": "When to run flyntc to produce error markers."
+        },
+        "flynt.diagnostics.delay": {
+          "type": "number",
+          "default": 400,
+          "minimum": 100,
+          "maximum": 5000,
+          "description": "Milliseconds of idle time before re-checking in onType mode."
+        },
+        "flynt.timeout": {
+          "type": "number",
+          "default": 30000,
+          "minimum": 1000,
+          "description": "Milliseconds before a flyntc invocation is killed."
+        },
+        "flynt.run.clearOutput": {
+          "type": "boolean",
+          "default": true,
+          "description": "Clear the Flynt output channel before each run."
+        }
+      }
+    },
+    "problemMatchers": [
+      {
+        "name": "flynt",
+        "owner": "flynt",
+        "fileLocation": ["autoDetect", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^\\s*(Missing|Unexpected)\\b(.*)\\[line (\\d+)\\]\\s*$",
+          "severity": 1,
+          "message": 2,
+          "line": 3
+        }
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "flynt",
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["run", "parse", "tokens"],
+            "description": "What flyntc should do with the file."
+          },
+          "file": {
+            "type": "string",
+            "description": "File to act on. Defaults to the active editor's file."
+          }
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[flynt]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4
+      }
+    }
+  }
+}

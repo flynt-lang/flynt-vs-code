@@ -1,0 +1,15 @@
+# How GitHub counts the languages of this repository.
+#
+# Linguist does not know about Flynt yet, so .flt files would not be
+# counted at all. The marking below forces them to count as code rather
+# than as data — the same treatment they get in the main repository.
+*.flt linguist-detectable=true
+*.flt linguist-language=Text
+
+# The highlighting grammar is editor data, not source written by hand.
+syntaxes/** linguist-vendored=true
+
+# Line endings: these files get edited both on Windows and in WSL. Without
+# this, the same file looks entirely modified after an edit on the other
+# system, and real changes drown in the history.
+* text=auto eol=lf
