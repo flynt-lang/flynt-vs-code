@@ -5,6 +5,12 @@
   "version": "1.0.0",
   "publisher": "flynt-lang",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/flynt-lang/flynt-vs-code.git"
+  },
+  "bugs": { "url": "https://github.com/flynt-lang/flynt-vs-code/issues" },
+  "homepage": "https://github.com/flynt-lang/flynt-vs-code#readme",
   "engines": { "vscode": "^1.75.0" },
   "categories": ["Programming Languages", "Snippets", "Linters"],
   "keywords": ["flynt", "flt", "flyntc"],
